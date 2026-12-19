@@ -99,6 +99,7 @@ export default function App() {
           item={item}
           seconds={settings.timer}
           voiceEnabled={settings.voice}
+          onVoiceChange={(voice) => updateSettings({ voice })}
           header={header}
           onDone={onTurnDone}
         />

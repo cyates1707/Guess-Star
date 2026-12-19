@@ -225,6 +225,7 @@ button, input { font: inherit; color: inherit; }
 .feedback { min-height: 2.6rem; }
 .wrong-flash { color: var(--coral); font-weight: 800; font-size: 1.15rem; animation: shake 360ms; }
 .penalty { background: var(--coral); color: var(--ink); border-radius: 0.4rem; padding: 0 0.4rem; margin-left: 0.4rem; }
+.heard { color: var(--cream-dim); font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mic-error { color: var(--cream-dim); font-size: 0.95rem; margin-bottom: 0.3rem; }
 @keyframes shake { 20%, 60% { transform: translateX(-0.4rem); } 40%, 80% { transform: translateX(0.4rem); } }
 

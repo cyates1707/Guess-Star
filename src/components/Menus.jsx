@@ -81,10 +81,10 @@ export function Settings({ settings, update, onBack }) {
           <button data-nav className="btn btn-square" onClick={() => stepTimer(1)} disabled={idx === TIMER_OPTIONS.length - 1} aria-label="More time">+</button>
         </div>
 
-        <div className="setting-label">Voice guessing</div>
+        <div className="setting-label">Microphone</div>
         <div>
           <button data-nav className={`chip ${settings.voice ? 'selected' : ''}`} onClick={() => update({ voice: !settings.voice })} disabled={!speechSupported}>
-            {speechSupported ? (settings.voice ? '🎤 On' : 'Off') : 'Not supported in this browser'}
+            {speechSupported ? (settings.voice ? '🎤 Always on' : 'Off') : 'Not supported in this browser'}
           </button>
         </div>
 

@@ -39,12 +39,14 @@ export function levenshtein(a, b) {
   return prev[b.length];
 }
 
-// Allowed edits grow with title length; very short titles must be exact.
+// How close a guess must be. 0.25 = up to 1 wrong letter in 4 (about 75%
+// similar). Raise to be more forgiving, lower to be stricter.
+export const TYPO_RATIO = 0.25;
+
+// Titles of 3 letters or fewer ("Up", "ET") must be exact.
 function tolerance(len) {
   if (len <= 3) return 0;
-  if (len <= 6) return 1;
-  if (len <= 12) return 2;
-  return 3;
+  return Math.max(1, Math.floor(len * TYPO_RATIO));
 }
 
 export function candidatesFor(item) {
@@ -62,4 +64,21 @@ export function isMatch(guess, item) {
   const g = compact(guess);
   if (!g) return false;
   return candidatesFor(item).some((c) => g === c || levenshtein(g, c) <= tolerance(c.length));
+}
+
+// Spoken guesses: finds the title anywhere in a longer phrase, so
+// "I think it's Squid Game" or "my answer is Frozen" both count.
+// Returns the matching words, or null when the speech is just chatter.
+const MAX_WINDOW = 10;
+
+export function findInSpeech(transcript, item) {
+  if (isMatch(transcript, item)) return transcript;
+  const words = String(transcript ?? '').split(/\s+/).filter(Boolean);
+  for (let size = Math.min(words.length, MAX_WINDOW); size >= 1; size--) {
+    for (let start = 0; start + size <= words.length; start++) {
+      const phrase = words.slice(start, start + size).join(' ');
+      if (isMatch(phrase, item)) return phrase;
+    }
+  }
+  return null;
 }

@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Clue from './Clue.jsx';
-import { isMatch } from '../lib/match.js';
+import { isMatch, findInSpeech } from '../lib/match.js';
 import { correctPoints, WRONG_PENALTY } from '../lib/scoring.js';
 import { listen, speechSupported } from '../lib/speech.js';
 import { categoryLabel } from '../lib/deck.js';
 
 const TICK_MS = 100;
 
-export default function Play({ item, seconds, voiceEnabled, header, onDone }) {
+export default function Play({ item, seconds, voiceEnabled, onVoiceChange, header, onDone }) {
   const totalMs = seconds * 1000;
   const [remaining, setRemaining] = useState(totalMs);
   const [guess, setGuess] = useState('');
   const [wrong, setWrong] = useState(0);
   const [flash, setFlash] = useState(null); // last wrong guess text
-  const [listening, setListening] = useState(false);
+  const showMic = speechSupported; // button always shown so the mic can be turned back on
+  const [micOn, setMicOn] = useState(speechSupported && voiceEnabled); // on by default
+  const [heard, setHeard] = useState('');
   const [micError, setMicError] = useState('');
   const doneRef = useRef(false);
   const startRef = useRef(performance.now());
-  const stopListenRef = useRef(null);
   const inputRef = useRef(null);
   const wrongRef = useRef(0);
 
@@ -25,11 +26,18 @@ export default function Play({ item, seconds, voiceEnabled, header, onDone }) {
     (result) => {
       if (doneRef.current) return;
       doneRef.current = true;
-      stopListenRef.current?.();
       const penalty = wrongRef.current * WRONG_PENALTY;
       onDone({ ...result, wrong: wrongRef.current, points: (result.points ?? 0) - penalty });
     },
     [onDone],
+  );
+
+  const finishCorrect = useCallback(
+    (guessText) => {
+      const secondsLeft = Math.max(0, totalMs - (performance.now() - startRef.current)) / 1000;
+      finish({ correct: true, guess: guessText, points: correctPoints(secondsLeft, seconds), secondsLeft });
+    },
+    [finish, totalMs, seconds],
   );
 
   useEffect(() => {
@@ -39,59 +47,75 @@ export default function Play({ item, seconds, voiceEnabled, header, onDone }) {
       setRemaining(left);
       if (left <= 0) finish({ correct: false, timedOut: true });
     }, TICK_MS);
-    return () => {
-      clearInterval(id);
-      stopListenRef.current?.();
-    };
+    return () => clearInterval(id);
   }, [totalMs, finish]);
 
-  // Accepts one guess or several speech alternatives.
-  const submit = (attempts) => {
+  // Always-on listening. Only speech containing the right title scores;
+  // anything else is ignored with no penalty. Restarts when the browser
+  // ends a recognition session after silence.
+  useEffect(() => {
+    if (!micOn) return undefined;
+    let stop = null;
+    let active = true;
+    let restartTimer = null;
+    const start = () => {
+      if (!active || doneRef.current) return;
+      stop = listen({
+        onSpeech: (alts, isFinal) => {
+          if (doneRef.current) return;
+          setHeard(alts[0]);
+          for (const alt of alts) {
+            const hit = findInSpeech(alt, item);
+            if (hit) {
+              finishCorrect(hit);
+              return;
+            }
+          }
+          if (isFinal) setHeard(alts[0]);
+        },
+        onError: (err) => {
+          if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+            setMicError('Microphone unavailable. Type your guess.');
+            active = false;
+            setMicOn(false);
+          } else if (err === 'network') {
+            setMicError('Voice needs an internet connection. Type your guess.');
+            active = false;
+            setMicOn(false);
+          }
+        },
+        onEnd: () => {
+          if (active && !doneRef.current) restartTimer = setTimeout(start, 250);
+        },
+      });
+    };
+    start();
+    return () => {
+      active = false;
+      clearTimeout(restartTimer);
+      stop?.();
+    };
+  }, [micOn, item, finishCorrect]);
+
+  // Typed guesses: a wrong one costs points.
+  const submit = (text) => {
     if (doneRef.current) return;
-    const list = (Array.isArray(attempts) ? attempts : [attempts]).map((s) => s.trim()).filter(Boolean);
-    if (!list.length) return;
-    const hit = list.find((a) => isMatch(a, item));
-    if (hit) {
-      const secondsLeft = Math.max(0, totalMs - (performance.now() - startRef.current)) / 1000;
-      finish({ correct: true, guess: hit, points: correctPoints(secondsLeft, seconds), secondsLeft });
+    const value = text.trim();
+    if (!value) return;
+    if (isMatch(value, item)) {
+      finishCorrect(value);
       return;
     }
     wrongRef.current += 1;
     setWrong(wrongRef.current);
-    setFlash(list[0]);
+    setFlash(value);
     setGuess('');
     inputRef.current?.focus({ preventScroll: true });
-  };
-
-  const toggleMic = () => {
-    if (listening) {
-      stopListenRef.current?.();
-      stopListenRef.current = null;
-      setListening(false);
-      return;
-    }
-    setMicError('');
-    setListening(true);
-    stopListenRef.current = listen({
-      onInterim: (text) => setGuess(text),
-      onFinal: (alts) => {
-        setGuess(alts[0] ?? '');
-        submit(alts);
-      },
-      onError: (err) => {
-        setMicError(err === 'not-allowed' ? 'Microphone blocked. Type your guess.' : 'Didn\u2019t catch that. Try again or type.');
-      },
-      onEnd: () => {
-        setListening(false);
-        stopListenRef.current = null;
-      },
-    });
   };
 
   const secondsLeft = Math.ceil(remaining / 1000);
   const pct = (remaining / totalMs) * 100;
   const urgent = secondsLeft <= 5;
-  const showMic = voiceEnabled && speechSupported;
 
   return (
     <div className="screen play">
@@ -119,7 +143,7 @@ export default function Play({ item, seconds, voiceEnabled, header, onDone }) {
               className="guess-input"
               value={guess}
               onChange={(e) => setGuess(e.target.value)}
-              placeholder={listening ? 'Listening…' : 'Type your guess'}
+              placeholder={micOn ? 'Say it or type it' : 'Type your guess'}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"
@@ -130,8 +154,15 @@ export default function Play({ item, seconds, voiceEnabled, header, onDone }) {
             <div className="btn-row">
               <button data-nav type="submit" className="btn btn-gold">Guess</button>
               {showMic && (
-                <button data-nav type="button" className={`btn ${listening ? 'btn-live' : ''}`} onClick={toggleMic}>
-                  {listening ? '● Stop' : '🎤 Speak'}
+                <button data-nav type="button" className={`btn ${micOn ? 'btn-live' : ''}`} onClick={() => {
+                    const next = !micOn;
+                    setMicOn(next);
+                    setMicError('');
+                    onVoiceChange?.(next); // remembered for later rounds and games
+                  }}
+                  aria-pressed={micOn}
+                >
+                  {micOn ? '🎤 Mic on' : '🎤 Mic off'}
                 </button>
               )}
               <button data-nav type="button" className="btn btn-ghost" onClick={() => finish({ correct: false, passed: true })}>
@@ -141,6 +172,7 @@ export default function Play({ item, seconds, voiceEnabled, header, onDone }) {
           </form>
           <div className="feedback" aria-live="polite">
             {micError && <div className="mic-error">{micError}</div>}
+            {micOn && <div className="heard">🎤 {heard ? `Heard: “${heard}”` : 'Listening…'}</div>}
             {flash && (
               <div key={wrong} className="wrong-flash">
                 ✗ “{flash}” <span className="penalty">−{WRONG_PENALTY}</span>

@@ -16,9 +16,12 @@ npm run build    # static site in dist/
 - **Modes:** Solo, or Head-to-Head (2 players alternate on one screen; 10 rounds each).
 - **Categories:** Movies, TV Shows, Songs, Mixed.
 - **Controls:** arrow keys / TV remote D-pad to move, Enter / OK to select. Touch and mouse also work.
-- **Guessing:** type, or tap 🎤 Speak where the browser supports speech recognition (Chrome, Edge, Safari).
-  Matching ignores case, punctuation, a leading "The", accents and small typos, and accepts alternate titles.
-- **Scoring:** correct = 100 + up to 100 speed bonus (scaled by time left). Each wrong guess −10. Pass or time-out = 0.
+- **Guessing:** type, or just say it. Where the browser supports speech recognition (Chrome, Edge, Safari) the mic is on by default and listens all round.
+  Only speech that contains the right title scores ("my answer is Frozen" works); other talk is ignored with no penalty.
+  The 🎤 button turns the mic off or on, and the choice is remembered.
+  Matching ignores case, punctuation, a leading "The" and accents, accepts alternate titles, and allows about 1 wrong letter in 4
+  (`TYPO_RATIO` in `src/lib/match.js`).
+- **Scoring:** correct = 100 + up to 100 speed bonus (scaled by time left). Each wrong typed guess −10. Pass or time-out = 0.
 - **Timer:** 15s default; change in Settings (10–60s).
 
 ## Content

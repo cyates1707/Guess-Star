@@ -34,3 +34,22 @@ test('faster answers score more', () => {
   assert.equal(correctPoints(0, 15), 100);
   assert.ok(correctPoints(10, 15) > correctPoints(5, 15));
 });
+
+import { findInSpeech } from './match.js';
+
+test('spoken guesses find the title inside chatter', () => {
+  const squid = item('Squid Game');
+  assert.equal(findInSpeech('hmm octopus triangle what is it', squid), null);
+  assert.ok(findInSpeech('oh wait my answer is squid game', squid));
+  assert.ok(findInSpeech('I think it is the lion king', item('The Lion King')));
+  assert.ok(findInSpeech("I'll always love you", item('I Will Always Love You', ["I'll Always Love You"])));
+  assert.equal(findInSpeech('no idea at all', item('Frozen')), null);
+});
+
+test('looser typo tolerance', () => {
+  assert.ok(isMatch('jurrasik park', item('Jurassic Park')));
+  assert.ok(isMatch('pirates caribbean', item('Pirates of the Caribbean')));
+  assert.ok(isMatch('bohemian rapsody', item('Bohemian Rhapsody')));
+  assert.ok(!isMatch('toy', item('Toy Story')));
+  assert.ok(!isMatch('Shrek', item('Frozen')));
+});
