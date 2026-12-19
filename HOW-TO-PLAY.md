@@ -2,7 +2,7 @@
 
 ## Play online
 
-Open **https://cyates1707.github.io/Guess-Star/** and enter the passcode **guest beta**. Each browser asks once.
+Open **https://cyates1707.github.io/Guess-Star/** and enter the passcode you were given. Each browser asks once.
 
 ## Install (first time, Mac)
 

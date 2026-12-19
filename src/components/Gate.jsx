@@ -4,7 +4,8 @@ import { useAutoFocus } from './useAutoFocus.js';
 
 // Casual passcode screen for the public site. This only keeps casual
 // visitors out: the check runs in the browser, so it is not real security.
-// Passcode: "guest beta" (capitals and spaces ignored). Stored as a SHA-256 hash.
+// The passcode is stored only as a SHA-256 hash of the lowercase text with spaces
+// removed. To change it: node -e "console.log(require('crypto').createHash('sha256').update('newcode').digest('hex'))"
 const PASS_HASH = '428d1fe771244f16f297a98317a1e8a7d843929151e31f312c85fec05a618743';
 const KEY = 'guesstar.unlocked.v1';
 

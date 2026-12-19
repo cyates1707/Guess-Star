@@ -35,6 +35,6 @@ npm run build    # static site in dist/
 `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`.
 One-time setup: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-The public site asks for a passcode (**guest beta**; capitals and spaces ignored) and remembers it per browser.
-It only keeps casual visitors out: the check runs in the browser. Change it in `src/components/Gate.jsx`.
+The public site asks for a passcode (capitals and spaces ignored) and remembers it per browser.
+It only keeps casual visitors out: the check runs in the browser. Change it in `src/components/Gate.jsx`. Don't write the passcode in this public repo.
 `npm run dev` skips the passcode.
