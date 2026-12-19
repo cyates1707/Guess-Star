@@ -6,6 +6,8 @@ export const ROUNDS = 10;
 export const DEFAULT_SETTINGS = {
   timer: 15,
   voice: true,
+  sound: true,
+  announcer: true,
   players: ['Player 1', 'Player 2'],
 };
 

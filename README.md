@@ -23,6 +23,7 @@ npm run build    # static site in dist/
   (`TYPO_RATIO` in `src/lib/match.js`).
 - **Scoring:** correct = 100 + up to 100 speed bonus (scaled by time left). Each wrong typed guess −10. Pass or time-out = 0.
 - **Timer:** 15s default; change in Settings (10–60s).
+- **Sound:** game-show effects generated in the browser (no audio files) and an announcer using the browser's built-in voice. Both can be turned off in Settings.
 
 ## Content
 

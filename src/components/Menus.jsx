@@ -1,4 +1,19 @@
+import { useEffect, useRef } from 'react';
 import { useAutoFocus } from './useAutoFocus.js';
+import { sfx, announce } from '../lib/sound.js';
+import { burst, celebrate } from '../lib/fx.js';
+
+// Runs once per mount (guarded against React StrictMode's double effects).
+function useOnce(fn, deps) {
+  const done = useRef(null);
+  const key = JSON.stringify(deps);
+  useEffect(() => {
+    if (done.current === key) return;
+    done.current = key;
+    fn();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+}
 import { CATEGORIES, categoryLabel } from '../lib/deck.js';
 import { TIMER_OPTIONS, ROUNDS } from '../lib/settings.js';
 import { speechSupported } from '../lib/speech.js';
@@ -20,7 +35,10 @@ function Choice({ selected, onSelect, children, autoRef }) {
       type="button"
       className={`chip ${selected ? 'selected' : ''}`}
       aria-pressed={selected}
-      onClick={onSelect}
+      onClick={() => {
+        sfx.select();
+        onSelect();
+      }}
     >
       {children}
     </button>
@@ -88,6 +106,20 @@ export function Settings({ settings, update, onBack }) {
           </button>
         </div>
 
+        <div className="setting-label">Sound effects</div>
+        <div>
+          <button data-nav className={`chip ${settings.sound ? 'selected' : ''}`} onClick={() => update({ sound: !settings.sound })}>
+            {settings.sound ? '🔊 On' : 'Off'}
+          </button>
+        </div>
+
+        <div className="setting-label">Announcer voice</div>
+        <div>
+          <button data-nav className={`chip ${settings.announcer ? 'selected' : ''}`} onClick={() => update({ announcer: !settings.announcer })}>
+            {settings.announcer ? '📣 On' : 'Off'}
+          </button>
+        </div>
+
         {[0, 1].map((i) => (
           <div className="setting-pair" key={i}>
             <div className="setting-label">Player {i + 1} name</div>
@@ -118,7 +150,7 @@ export function Scorebar({ players, active, round, total }) {
         {players.map((p, i) => (
           <div key={i} className={`score-pill ${players.length > 1 && i === active ? 'active' : ''}`}>
             <span className="score-name">{p.name}</span>
-            <span className="score-val">{p.score}</span>
+            <span key={p.score} className="score-val">{p.score}</span>
           </div>
         ))}
       </div>
@@ -128,6 +160,7 @@ export function Scorebar({ players, active, round, total }) {
 
 export function Handoff({ player, round, total, onReady, onQuit }) {
   const ref = useAutoFocus([player.name, round]);
+  useOnce(() => announce(`${player.name}, you're up!`), [player.name, round]);
   return (
     <div className="screen handoff">
       <div className="round-badge">Round {round} of {total}</div>
@@ -144,11 +177,23 @@ export function Handoff({ player, round, total, onReady, onQuit }) {
 export function Reveal({ item, result, header, isLast, onNext, onQuit }) {
   const ref = useAutoFocus([item.id]);
   const verdict = result.correct ? 'Correct!' : result.passed ? 'Passed' : result.timedOut ? 'Time’s up!' : 'Missed';
+  useOnce(() => {
+    const title = item.artist ? `${item.answer}, by ${item.artist}` : item.answer;
+    if (result.correct) {
+      sfx.correct();
+      burst();
+      announce(`Correct! ${title}. Plus ${result.points}.`);
+    } else {
+      if (result.timedOut) sfx.timeUp();
+      else sfx.pass();
+      announce(`${result.timedOut ? 'Time is up!' : 'Passed.'} It was ${title}.`);
+    }
+  }, [item.id]);
   return (
     <div className="screen reveal">
       {header}
       <div className={`verdict ${result.correct ? 'good' : 'bad'}`}>{verdict}</div>
-      <div className="answer-card">
+      <div className="answer-card flip">
         <div className="answer-emoji">{item.emoji}</div>
         <div className="answer-title">{item.answer}</div>
         <div className="answer-meta">
@@ -175,6 +220,11 @@ export function Final({ players, rounds, onAgain, onHome }) {
   const ranked = players.map((p, i) => ({ ...p, i })).sort((a, b) => b.score - a.score);
   const tie = players.length > 1 && ranked[0].score === ranked[1].score;
   const headline = players.length === 1 ? 'Final Score' : tie ? 'It’s a Tie!' : `${ranked[0].name} Wins!`;
+  useOnce(() => {
+    sfx.fanfare();
+    celebrate();
+    announce(players.length === 1 ? `Game over! You scored ${ranked[0].score} points.` : tie ? 'It is a tie!' : `${ranked[0].name} wins with ${ranked[0].score} points!`);
+  }, ['final']);
   return (
     <div className="screen final">
       <Logo small />

@@ -1,3 +1,5 @@
+import { sfx } from './sound.js';
+
 // Arrow-key focus movement between elements marked [data-nav], so the whole
 // game works with a TV remote's D-pad and OK (Enter) button.
 
@@ -58,6 +60,7 @@ export function installSpatialNav() {
     }
     const next = findNext(active, dir, candidates);
     if (next) {
+      sfx.move();
       next.focus();
       next.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }

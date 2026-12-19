@@ -4,6 +4,7 @@ import { Home, Settings, Handoff, Reveal, Final, Scorebar } from './components/M
 import { buildDeck } from './lib/deck.js';
 import { loadSettings, saveSettings, ROUNDS } from './lib/settings.js';
 import { isBackKey } from './lib/spatialNav.js';
+import { configureSound, stopAnnouncer } from './lib/sound.js';
 
 export default function App() {
   const [settings, setSettings] = useState(loadSettings);
@@ -11,6 +12,8 @@ export default function App() {
   const [mode, setMode] = useState('solo');
   const [category, setCategory] = useState('mixed');
   const [game, setGame] = useState(null);
+
+  useEffect(() => configureSound({ sound: settings.sound, announcer: settings.announcer }), [settings.sound, settings.announcer]);
 
   const updateSettings = (patch) =>
     setSettings((s) => {
@@ -32,6 +35,7 @@ export default function App() {
   };
 
   const goHome = () => {
+    stopAnnouncer();
     setGame(null);
     setScreen('home');
   };

@@ -8,7 +8,7 @@
   --cream: #fff4e0;
   --cream-dim: #cfc3ad;
   --good: #5be3a1;
-  --display: 'Arial Black', 'Helvetica Neue', Impact, system-ui, sans-serif;
+  --display: 'Bungee', 'Arial Black', Impact, system-ui, sans-serif;
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --radius: 0.9rem;
 }
@@ -212,12 +212,15 @@ button, input { font: inherit; color: inherit; }
 .clue-img.show { opacity: 1; }
 
 .guess-panel { display: flex; flex-direction: column; justify-content: center; gap: 1.2rem; }
-.timer { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-.timer-num { font-family: var(--display); font-size: 5rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
-.timer-bar { width: 100%; height: 0.7rem; background: var(--ink-3); border-radius: 99rem; overflow: hidden; }
-.timer-bar div { height: 100%; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width 100ms linear; }
-.timer.urgent .timer-num { color: var(--coral); animation: throb 1s infinite; }
-.timer.urgent .timer-bar div { background: var(--coral); }
+.timer { position: relative; width: 11rem; height: 11rem; align-self: center; display: grid; place-items: center; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 0 0.6rem rgba(245, 197, 66, 0.45)); }
+.ring-track { fill: rgba(13, 11, 30, 0.7); stroke: var(--ink-3); stroke-width: 10; }
+.ring-fill { fill: none; stroke: var(--gold); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 100ms linear, stroke 200ms; }
+.timer-num { position: relative; font-family: var(--display); font-size: 4.2rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; animation: tickpop 300ms ease-out; }
+@keyframes tickpop { from { transform: scale(1.25); } }
+.timer.urgent .timer-num { color: var(--coral); animation: tickpop 300ms ease-out, throb 1s infinite; }
+.timer.urgent .ring-fill { stroke: var(--coral); }
+.timer.urgent .ring { filter: drop-shadow(0 0 0.9rem rgba(255, 107, 91, 0.7)); }
 @keyframes throb { 50% { transform: scale(1.08); } }
 
 .guess-form { display: flex; flex-direction: column; gap: 0.8rem; }
@@ -247,6 +250,12 @@ button, input { font: inherit; color: inherit; }
   text-align: center;
   max-width: 90%;
 }
+.answer-card.flip { animation: flip 650ms cubic-bezier(0.3, 1.4, 0.5, 1) both; transform-origin: center; backface-visibility: hidden; }
+@keyframes flip {
+  0% { transform: perspective(60rem) rotateY(-180deg) scale(0.8); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: perspective(60rem) rotateY(0) scale(1); }
+}
 .answer-emoji { font-size: 2.2rem; letter-spacing: 0.2em; }
 .answer-title { font-family: var(--display); font-size: 2.6rem; color: var(--gold); line-height: 1.1; margin: 0.4rem 0; }
 .answer-meta { color: var(--cream-dim); font-size: 1.1rem; }
@@ -275,8 +284,8 @@ button, input { font: inherit; color: inherit; }
   .clue-panel { min-height: 34vh; }
   .clue-emoji { font-size: 3.8rem; }
   .guess-panel { justify-content: flex-start; }
-  .timer { flex-direction: row; }
-  .timer-num { font-size: 2.6rem; min-width: 2ch; }
+  .timer { width: 6.5rem; height: 6.5rem; }
+  .timer-num { font-size: 2.4rem; }
   .guess-form .btn-row .btn { flex: 1; }
   .settings-grid { grid-template-columns: 1fr; gap: 0.6rem; padding: 1rem; width: 100%; }
   .handoff-name { font-size: 3rem; }
@@ -290,3 +299,40 @@ button, input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Stage look ---------- */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  top: -20vh;
+  width: 60vw;
+  height: 140vh;
+  pointer-events: none;
+  z-index: -1;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(255, 244, 224, 0.09) 180deg, transparent 192deg);
+  filter: blur(0.6rem);
+  animation: sweep 9s ease-in-out infinite alternate;
+}
+body::before { left: -10vw; transform-origin: 50% 0; }
+body::after { right: -10vw; transform-origin: 50% 0; animation-delay: -4.5s; background: conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(245, 197, 66, 0.1) 180deg, transparent 192deg); }
+@keyframes sweep { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+
+/* Marquee bulbs around the clue board */
+.clue-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: calc(var(--radius) * 1.2);
+  border: 0.3rem dotted #fff6c9;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 0 0.25rem var(--gold));
+  animation: bulbs 0.9s steps(1) infinite;
+}
+@keyframes bulbs { 50% { border-color: var(--gold); filter: drop-shadow(0 0 0.15rem var(--coral)); } }
+
+.logo { text-shadow: 0 0.06em 0 var(--gold-deep), 0 0.12em 0 #9c6b0f, 0 0 0.6em rgba(245, 197, 66, 0.35); }
+.score-val { display: inline-block; animation: tickpop 400ms ease-out; }
+.verdict.good { animation: pop 400ms cubic-bezier(0.2, 1.6, 0.4, 1), glow 1.2s ease-in-out infinite alternate; }
+@keyframes glow { to { text-shadow: 0 0 3rem rgba(91, 227, 161, 0.8); } }
+.verdict.bad { animation: pop 400ms cubic-bezier(0.2, 1.6, 0.4, 1), shake 400ms 400ms; }

@@ -4,8 +4,11 @@ import { isMatch, findInSpeech } from '../lib/match.js';
 import { correctPoints, WRONG_PENALTY } from '../lib/scoring.js';
 import { listen, speechSupported } from '../lib/speech.js';
 import { categoryLabel } from '../lib/deck.js';
+import { sfx, stopAnnouncer } from '../lib/sound.js';
 
 const TICK_MS = 100;
+const RING_R = 54;
+const RING_C = 2 * Math.PI * RING_R;
 
 export default function Play({ item, seconds, voiceEnabled, onVoiceChange, header, onDone }) {
   const totalMs = seconds * 1000;
@@ -41,6 +44,7 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
   );
 
   useEffect(() => {
+    stopAnnouncer(); // never talk over the mic
     inputRef.current?.focus({ preventScroll: true });
     const id = setInterval(() => {
       const left = Math.max(0, totalMs - (performance.now() - startRef.current));
@@ -107,6 +111,7 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
       return;
     }
     wrongRef.current += 1;
+    sfx.wrong();
     setWrong(wrongRef.current);
     setFlash(value);
     setGuess('');
@@ -116,6 +121,13 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
   const secondsLeft = Math.ceil(remaining / 1000);
   const pct = (remaining / totalMs) * 100;
   const urgent = secondsLeft <= 5;
+
+  // Countdown ticks for the last five seconds.
+  useEffect(() => {
+    if (secondsLeft > 5 || secondsLeft <= 0 || doneRef.current) return;
+    if (secondsLeft === 1) sfx.lastTick();
+    else sfx.tick();
+  }, [secondsLeft]);
 
   return (
     <div className="screen play">
@@ -127,8 +139,18 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
         </div>
         <div className="guess-panel">
           <div className={`timer ${urgent ? 'urgent' : ''}`} aria-live="off">
-            <div className="timer-num">{secondsLeft}</div>
-            <div className="timer-bar"><div style={{ width: `${pct}%` }} /></div>
+            <svg className="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle className="ring-track" cx="60" cy="60" r={RING_R} />
+              <circle
+                className="ring-fill"
+                cx="60"
+                cy="60"
+                r={RING_R}
+                strokeDasharray={RING_C}
+                strokeDashoffset={RING_C * (1 - pct / 100)}
+              />
+            </svg>
+            <div key={secondsLeft} className="timer-num">{secondsLeft}</div>
           </div>
           <form
             className="guess-form"
