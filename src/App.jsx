@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Play from './components/Play.jsx';
-import { Home, Settings, Handoff, Reveal, Final, Scorebar } from './components/Menus.jsx';
+import { Home, Settings, Handoff, Reveal, Final, Scorebar, ConfirmQuit, Names } from './components/Menus.jsx';
 import { buildDeck } from './lib/deck.js';
 import { loadSettings, saveSettings, ROUNDS } from './lib/settings.js';
 import { isBackKey } from './lib/spatialNav.js';
@@ -12,6 +12,7 @@ export default function App() {
   const [mode, setMode] = useState('solo');
   const [category, setCategory] = useState('mixed');
   const [game, setGame] = useState(null);
+  const [confirmQuit, setConfirmQuit] = useState(false);
 
   useEffect(() => configureSound({ sound: settings.sound, announcer: settings.announcer }), [settings.sound, settings.announcer]);
 
@@ -22,9 +23,18 @@ export default function App() {
       return next;
     });
 
+  const setName = (i, name) => {
+    const players = [...settings.players];
+    players[i] = name.slice(0, 16);
+    updateSettings({ players });
+  };
+
   const startGame = () => {
     const count = mode === 'h2h' ? 2 : 1;
-    const names = mode === 'h2h' ? settings.players : [settings.players[0] || 'You'];
+    const names = (mode === 'h2h' ? settings.players : [settings.players[0]]).map(
+      (n, i) => n.trim() || `Player ${i + 1}`,
+    );
+    setConfirmQuit(false);
     setGame({
       players: names.map((name) => ({ name, score: 0, correct: 0 })),
       deck: buildDeck(category, ROUNDS * count),
@@ -36,6 +46,7 @@ export default function App() {
 
   const goHome = () => {
     stopAnnouncer();
+    setConfirmQuit(false);
     setGame(null);
     setScreen('home');
   };
@@ -44,14 +55,18 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if (!isBackKey(e)) return;
-      if (screen === 'settings' || screen === 'final') {
+      if (screen === 'settings' || screen === 'final' || screen === 'names') {
         e.preventDefault();
-        setScreen('home');
+        if (screen === 'final') goHome();
+        else setScreen('home');
+      } else if (game && ['play', 'reveal', 'handoff'].includes(screen)) {
+        e.preventDefault();
+        setConfirmQuit(true);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen]);
+  }, [screen, game]);
 
   const onTurnDone = useCallback((result) => {
     setGame((g) => {
@@ -75,7 +90,16 @@ export default function App() {
   };
 
   let content;
-  if (screen === 'settings') {
+  if (screen === 'names') {
+    content = (
+      <Names
+        players={settings.players}
+        setName={setName}
+        onStart={startGame}
+        onBack={() => setScreen('home')}
+      />
+    );
+  } else if (screen === 'settings') {
     content = <Settings settings={settings} update={updateSettings} onBack={() => setScreen('home')} />;
   } else if (!game || screen === 'home') {
     content = (
@@ -84,7 +108,7 @@ export default function App() {
         setMode={setMode}
         category={category}
         setCategory={setCategory}
-        onStart={startGame}
+        onStart={() => (mode === 'h2h' ? setScreen('names') : startGame())}
         onSettings={() => setScreen('settings')}
       />
     );
@@ -93,9 +117,11 @@ export default function App() {
     const active = game.turn % n;
     const round = Math.floor(game.turn / n) + 1;
     const item = game.deck[game.turn];
-    const header = <Scorebar players={game.players} active={active} round={round} total={ROUNDS} />;
+    const header = (
+      <Scorebar players={game.players} active={active} round={round} total={ROUNDS} onHome={() => setConfirmQuit(true)} />
+    );
     if (screen === 'handoff') {
-      content = <Handoff player={game.players[active]} round={round} total={ROUNDS} onReady={() => setScreen('play')} onQuit={goHome} />;
+      content = <Handoff player={game.players[active]} round={round} total={ROUNDS} header={header} onReady={() => setScreen('play')} />;
     } else if (screen === 'play') {
       content = (
         <Play
@@ -106,6 +132,7 @@ export default function App() {
           onVoiceChange={(voice) => updateSettings({ voice })}
           header={header}
           onDone={onTurnDone}
+          paused={confirmQuit}
         />
       );
     } else if (screen === 'reveal') {
@@ -116,7 +143,6 @@ export default function App() {
           header={header}
           isLast={game.turn + 1 >= game.deck.length}
           onNext={nextTurn}
-          onQuit={goHome}
         />
       );
     } else {
@@ -124,5 +150,10 @@ export default function App() {
     }
   }
 
-  return <main className="app">{content}</main>;
+  return (
+    <main className="app">
+      <div className="stage" inert={confirmQuit}>{content}</div>
+      {confirmQuit && <ConfirmQuit onQuit={goHome} onCancel={() => setConfirmQuit(false)} />}
+    </main>
+  );
 }

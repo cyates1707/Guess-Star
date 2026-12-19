@@ -10,7 +10,7 @@ const TICK_MS = 100;
 const RING_R = 54;
 const RING_C = 2 * Math.PI * RING_R;
 
-export default function Play({ item, seconds, voiceEnabled, onVoiceChange, header, onDone }) {
+export default function Play({ item, seconds, voiceEnabled, onVoiceChange, header, onDone, paused = false }) {
   const totalMs = seconds * 1000;
   const [remaining, setRemaining] = useState(totalMs);
   const [guess, setGuess] = useState('');
@@ -24,6 +24,17 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
   const startRef = useRef(performance.now());
   const inputRef = useRef(null);
   const wrongRef = useRef(0);
+  const pausedRef = useRef(paused);
+
+  // Freeze the clock while the quit dialog is open.
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) return undefined;
+    const pausedAt = performance.now();
+    return () => {
+      startRef.current += performance.now() - pausedAt;
+    };
+  }, [paused]);
 
   const finish = useCallback(
     (result) => {
@@ -47,6 +58,7 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
     stopAnnouncer(); // never talk over the mic
     inputRef.current?.focus({ preventScroll: true });
     const id = setInterval(() => {
+      if (pausedRef.current) return;
       const left = Math.max(0, totalMs - (performance.now() - startRef.current));
       setRemaining(left);
       if (left <= 0) finish({ correct: false, timedOut: true });
@@ -66,7 +78,7 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
       if (!active || doneRef.current) return;
       stop = listen({
         onSpeech: (alts, isFinal) => {
-          if (doneRef.current) return;
+          if (doneRef.current || pausedRef.current) return;
           setHeard(alts[0]);
           for (const alt of alts) {
             const hit = findInSpeech(alt, item);
@@ -103,7 +115,7 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
 
   // Typed guesses: a wrong one costs points.
   const submit = (text) => {
-    if (doneRef.current) return;
+    if (doneRef.current || pausedRef.current) return;
     const value = text.trim();
     if (!value) return;
     if (isMatch(value, item)) {

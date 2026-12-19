@@ -142,10 +142,13 @@ export function Settings({ settings, update, onBack }) {
   );
 }
 
-export function Scorebar({ players, active, round, total }) {
+export function Scorebar({ players, active, round, total, onHome }) {
   return (
     <div className="scorebar">
-      <div className="round">Round <b>{round}</b>/{total}</div>
+      <div className="scorebar-left">
+        <button data-nav type="button" className="btn btn-ghost btn-small" onClick={onHome}>⌂ Home</button>
+        <div className="round">Round <b>{round}</b>/{total}</div>
+      </div>
       <div className="scores">
         {players.map((p, i) => (
           <div key={i} className={`score-pill ${players.length > 1 && i === active ? 'active' : ''}`}>
@@ -158,23 +161,23 @@ export function Scorebar({ players, active, round, total }) {
   );
 }
 
-export function Handoff({ player, round, total, onReady, onQuit }) {
+export function Handoff({ player, round, total, header, onReady }) {
   const ref = useAutoFocus([player.name, round]);
   useOnce(() => announce(`${player.name}, you're up!`), [player.name, round]);
   return (
     <div className="screen handoff">
+      {header}
       <div className="round-badge">Round {round} of {total}</div>
       <h2 className="handoff-name">{player.name}</h2>
       <p className="subtitle">You’re up. Pass the device.</p>
       <div className="btn-row center">
         <button ref={ref} data-nav className="btn btn-gold btn-big" onClick={onReady}>I’m Ready</button>
-        <button data-nav className="btn btn-ghost" onClick={onQuit}>Quit</button>
       </div>
     </div>
   );
 }
 
-export function Reveal({ item, result, header, isLast, onNext, onQuit }) {
+export function Reveal({ item, result, header, isLast, onNext }) {
   const ref = useAutoFocus([item.id]);
   const verdict = result.correct ? 'Correct!' : result.passed ? 'Passed' : result.timedOut ? 'Time’s up!' : 'Missed';
   useOnce(() => {
@@ -209,7 +212,6 @@ export function Reveal({ item, result, header, isLast, onNext, onQuit }) {
         <button ref={ref} data-nav className="btn btn-gold btn-big" onClick={onNext}>
           {isLast ? 'Final Scores ▶' : 'Next ▶'}
         </button>
-        <button data-nav className="btn btn-ghost" onClick={onQuit}>Quit</button>
       </div>
     </div>
   );
@@ -243,6 +245,79 @@ export function Final({ players, rounds, onAgain, onHome }) {
         <button ref={ref} data-nav className="btn btn-gold btn-big" onClick={onAgain}>↻ Play Again</button>
         <button data-nav className="btn btn-ghost" onClick={onHome}>Home</button>
       </div>
+    </div>
+  );
+}
+
+export function ConfirmQuit({ onQuit, onCancel }) {
+  const ref = useAutoFocus();
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' || e.keyCode === 10009 || e.keyCode === 461) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onCancel]);
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="quit-title" data-nav-scope>
+      <div className="dialog">
+        <h2 id="quit-title" className="dialog-title">Quit this game?</h2>
+        <p className="subtitle">Scores from this game will be lost.</p>
+        <div className="btn-row center">
+          <button ref={ref} data-nav className="btn btn-gold btn-big" onClick={onCancel}>Keep Playing</button>
+          <button data-nav className="btn btn-ghost" onClick={onQuit}>⌂ Quit to Home</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Names({ players, setName, onStart, onBack }) {
+  const first = useAutoFocus();
+  const second = useRef(null);
+  return (
+    <div className="screen names">
+      <Logo small />
+      <h2 className="title">Who’s playing?</h2>
+      <form
+        className="names-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onStart();
+        }}
+      >
+        {[0, 1].map((i) => (
+          <label key={i} className="name-row">
+            <span className="name-tag">Player {i + 1}</span>
+            <input
+              ref={i === 0 ? first : second}
+              data-nav
+              className="name-input big"
+              value={players[i]}
+              placeholder={`Player ${i + 1}`}
+              maxLength={16}
+              autoComplete="off"
+              enterKeyHint={i === 0 ? 'next' : 'go'}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => setName(i, e.target.value)}
+              onKeyDown={(e) => {
+                if (i === 0 && e.key === 'Enter') {
+                  e.preventDefault();
+                  second.current?.focus();
+                }
+              }}
+            />
+          </label>
+        ))}
+        <div className="btn-row center">
+          <button data-nav type="submit" className="btn btn-gold btn-big">▶ Start</button>
+          <button data-nav type="button" className="btn btn-ghost" onClick={onBack}>Back</button>
+        </div>
+      </form>
     </div>
   );
 }

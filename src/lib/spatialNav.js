@@ -51,7 +51,8 @@ export function installSpatialNav() {
       if (dir === 'right' && s < value.length) return;
     }
 
-    const candidates = [...document.querySelectorAll('[data-nav]:not([disabled])')].filter(isVisible);
+    const scope = document.querySelector('[data-nav-scope]') || document; // an open dialog traps focus
+    const candidates = [...scope.querySelectorAll('[data-nav]:not([disabled])')].filter(isVisible);
     if (!candidates.length) return;
     event.preventDefault();
     if (!active || !candidates.includes(active)) {
