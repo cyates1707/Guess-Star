@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Play from './components/Play.jsx';
+import Gate, { isUnlocked } from './components/Gate.jsx';
 import { Home, Settings, Handoff, Reveal, Final, Scorebar, ConfirmQuit, Names } from './components/Menus.jsx';
 import { buildDeck } from './lib/deck.js';
 import { loadSettings, saveSettings, ROUNDS } from './lib/settings.js';
@@ -13,6 +14,8 @@ export default function App() {
   const [category, setCategory] = useState('mixed');
   const [game, setGame] = useState(null);
   const [confirmQuit, setConfirmQuit] = useState(false);
+  // Passcode screen on the public build only; local `npm run dev` skips it.
+  const [unlocked, setUnlocked] = useState(() => !import.meta.env.PROD || isUnlocked());
 
   useEffect(() => configureSound({ sound: settings.sound, announcer: settings.announcer }), [settings.sound, settings.announcer]);
 
@@ -90,7 +93,9 @@ export default function App() {
   };
 
   let content;
-  if (screen === 'names') {
+  if (!unlocked) {
+    content = <Gate onUnlock={() => setUnlocked(true)} />;
+  } else if (screen === 'names') {
     content = (
       <Names
         players={settings.players}

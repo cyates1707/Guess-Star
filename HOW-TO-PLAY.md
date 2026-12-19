@@ -1,5 +1,9 @@
 # Guesstar: install and play
 
+## Play online
+
+Open **https://cyates1707.github.io/Guess-Star/** and enter the passcode **guest beta**. Each browser asks once.
+
 ## Install (first time, Mac)
 
 1. **Node.js:** download the LTS installer for macOS from https://nodejs.org/en/download and run it.
