@@ -1,27 +1,296 @@
 [
-  { "id": "jaws", "answer": "Jaws", "alternates": [], "year": 1975, "emoji": "🦈🌊🏊‍♀️😱", "clue": "clues/movies/jaws.jpg" },
-  { "id": "titanic", "answer": "Titanic", "alternates": [], "year": 1997, "emoji": "🚢🧊💔🎻", "clue": "clues/movies/titanic.jpg" },
-  { "id": "the-lion-king", "answer": "The Lion King", "alternates": [], "year": 1994, "emoji": "🦁👑🌅🐗", "clue": "clues/movies/the-lion-king.jpg" },
-  { "id": "star-wars", "answer": "Star Wars", "alternates": ["A New Hope", "Star Wars: A New Hope", "Star Wars Episode IV"], "year": 1977, "emoji": "🌌⚔️🤖👴🚀", "clue": "clues/movies/star-wars.jpg" },
-  { "id": "jurassic-park", "answer": "Jurassic Park", "alternates": [], "year": 1993, "emoji": "🦖🦕🏝️🚙", "clue": "clues/movies/jurassic-park.jpg" },
-  { "id": "finding-nemo", "answer": "Finding Nemo", "alternates": ["Nemo"], "year": 2003, "emoji": "🐠🔍🌊🐢", "clue": "clues/movies/finding-nemo.jpg" },
-  { "id": "toy-story", "answer": "Toy Story", "alternates": [], "year": 1995, "emoji": "🤠🚀🧸👦", "clue": "clues/movies/toy-story.jpg" },
-  { "id": "the-wizard-of-oz", "answer": "The Wizard of Oz", "alternates": ["Wizard of Oz"], "year": 1939, "emoji": "🌪️👠🌈🦁🧙", "clue": "clues/movies/the-wizard-of-oz.jpg" },
-  { "id": "frozen", "answer": "Frozen", "alternates": [], "year": 2013, "emoji": "❄️👸⛄🏰", "clue": "clues/movies/frozen.jpg" },
-  { "id": "back-to-the-future", "answer": "Back to the Future", "alternates": [], "year": 1985, "emoji": "🚗⚡⏰🕰️", "clue": "clues/movies/back-to-the-future.jpg" },
-  { "id": "harry-potter", "answer": "Harry Potter and the Sorcerer's Stone", "alternates": ["Harry Potter", "Harry Potter and the Philosopher's Stone", "Sorcerer's Stone", "Philosopher's Stone"], "year": 2001, "emoji": "⚡👓🧙‍♂️🦉", "clue": "clues/movies/harry-potter.jpg" },
-  { "id": "the-matrix", "answer": "The Matrix", "alternates": [], "year": 1999, "emoji": "💊🕶️💻🐇", "clue": "clues/movies/the-matrix.jpg" },
-  { "id": "ghostbusters", "answer": "Ghostbusters", "alternates": ["Ghost Busters"], "year": 1984, "emoji": "👻🚫📞🗽", "clue": "clues/movies/ghostbusters.jpg" },
-  { "id": "et", "answer": "E.T. the Extra-Terrestrial", "alternates": ["E.T.", "ET", "The Extra-Terrestrial"], "year": 1982, "emoji": "👽🚲🌕☎️🏠", "clue": "clues/movies/et.jpg" },
-  { "id": "pirates-of-the-caribbean", "answer": "Pirates of the Caribbean: The Curse of the Black Pearl", "alternates": ["Pirates of the Caribbean", "The Curse of the Black Pearl"], "year": 2003, "emoji": "🏴‍☠️🚢💀🦜", "clue": "clues/movies/pirates-of-the-caribbean.jpg" },
-  { "id": "up", "answer": "Up", "alternates": [], "year": 2009, "emoji": "🎈🏠👴🐕", "clue": "clues/movies/up.jpg" },
-  { "id": "shrek", "answer": "Shrek", "alternates": [], "year": 2001, "emoji": "🟢👹🏰🐴👸", "clue": "clues/movies/shrek.jpg" },
-  { "id": "home-alone", "answer": "Home Alone", "alternates": [], "year": 1990, "emoji": "🏠👦🎄🪤😱", "clue": "clues/movies/home-alone.jpg" },
-  { "id": "the-godfather", "answer": "The Godfather", "alternates": ["Godfather"], "year": 1972, "emoji": "🐴🛏️🍊🤵🌹", "clue": "clues/movies/the-godfather.jpg" },
-  { "id": "forrest-gump", "answer": "Forrest Gump", "alternates": [], "year": 1994, "emoji": "🏃‍♂️🍫📦🦐", "clue": "clues/movies/forrest-gump.jpg" },
-  { "id": "raiders-of-the-lost-ark", "answer": "Raiders of the Lost Ark", "alternates": ["Indiana Jones", "Indiana Jones and the Raiders of the Lost Ark"], "year": 1981, "emoji": "🤠🐍🏺🪨", "clue": "clues/movies/raiders-of-the-lost-ark.jpg" },
-  { "id": "the-dark-knight", "answer": "The Dark Knight", "alternates": ["Dark Knight", "Batman"], "year": 2008, "emoji": "🦇🃏🌃🏙️", "clue": "clues/movies/the-dark-knight.jpg" },
-  { "id": "ratatouille", "answer": "Ratatouille", "alternates": [], "year": 2007, "emoji": "🐀👨‍🍳🍲🇫🇷", "clue": "clues/movies/ratatouille.jpg" },
-  { "id": "top-gun", "answer": "Top Gun", "alternates": [], "year": 1986, "emoji": "✈️😎🏐🔥", "clue": "clues/movies/top-gun.jpg" },
-  { "id": "men-in-black", "answer": "Men in Black", "alternates": ["MIB"], "year": 1997, "emoji": "🕶️👔👽🔦", "clue": "clues/movies/men-in-black.jpg" }
+  {
+    "id": "jaws",
+    "answer": "Jaws",
+    "alternates": [],
+    "year": 1975,
+    "emoji": "🦈🌊🏊‍♀️😱",
+    "clue": "clues/movies/jaws.jpg"
+  },
+  {
+    "id": "titanic",
+    "answer": "Titanic",
+    "alternates": [],
+    "year": 1997,
+    "emoji": "🚢🧊💔🎻",
+    "clue": "clues/movies/titanic.jpg"
+  },
+  {
+    "id": "the-lion-king",
+    "answer": "The Lion King",
+    "alternates": [],
+    "year": 1994,
+    "emoji": "🦁👑🌅🐗",
+    "clue": "clues/movies/the-lion-king.jpg"
+  },
+  {
+    "id": "star-wars",
+    "answer": "Star Wars",
+    "alternates": [
+      "A New Hope",
+      "Star Wars: A New Hope",
+      "Star Wars Episode IV"
+    ],
+    "year": 1977,
+    "emoji": "🌌⚔️🤖👴🚀",
+    "clue": "clues/movies/star-wars.jpg"
+  },
+  {
+    "id": "jurassic-park",
+    "answer": "Jurassic Park",
+    "alternates": [],
+    "year": 1993,
+    "emoji": "🦖🦕🏝️🚙",
+    "clue": "clues/movies/jurassic-park.jpg"
+  },
+  {
+    "id": "finding-nemo",
+    "answer": "Finding Nemo",
+    "alternates": [
+      "Nemo"
+    ],
+    "year": 2003,
+    "emoji": "🐠🔍🌊🐢",
+    "clue": "clues/movies/finding-nemo.jpg"
+  },
+  {
+    "id": "toy-story",
+    "answer": "Toy Story",
+    "alternates": [],
+    "year": 1995,
+    "emoji": "🤠🚀🧸👦",
+    "clue": "clues/movies/toy-story.jpg"
+  },
+  {
+    "id": "the-wizard-of-oz",
+    "answer": "The Wizard of Oz",
+    "alternates": [
+      "Wizard of Oz"
+    ],
+    "year": 1939,
+    "emoji": "🌪️👠🌈🦁🧙",
+    "clue": "clues/movies/the-wizard-of-oz.jpg"
+  },
+  {
+    "id": "frozen",
+    "answer": "Frozen",
+    "alternates": [],
+    "year": 2013,
+    "emoji": "❄️👸⛄🏰",
+    "clue": "clues/movies/frozen.jpg"
+  },
+  {
+    "id": "back-to-the-future",
+    "answer": "Back to the Future",
+    "alternates": [],
+    "year": 1985,
+    "emoji": "🚗⚡⏰🕰️",
+    "clue": "clues/movies/back-to-the-future.jpg"
+  },
+  {
+    "id": "harry-potter",
+    "answer": "Harry Potter and the Sorcerer's Stone",
+    "alternates": [
+      "Harry Potter",
+      "Harry Potter and the Philosopher's Stone",
+      "Sorcerer's Stone",
+      "Philosopher's Stone"
+    ],
+    "year": 2001,
+    "emoji": "⚡👓🧙‍♂️🦉",
+    "clue": "clues/movies/harry-potter.jpg"
+  },
+  {
+    "id": "the-matrix",
+    "answer": "The Matrix",
+    "alternates": [],
+    "year": 1999,
+    "emoji": "💊🕶️💻🐇",
+    "clue": "clues/movies/the-matrix.jpg"
+  },
+  {
+    "id": "ghostbusters",
+    "answer": "Ghostbusters",
+    "alternates": [
+      "Ghost Busters"
+    ],
+    "year": 1984,
+    "emoji": "👻🚫📞🗽",
+    "clue": "clues/movies/ghostbusters.jpg"
+  },
+  {
+    "id": "et",
+    "answer": "E.T. the Extra-Terrestrial",
+    "alternates": [
+      "E.T.",
+      "ET",
+      "The Extra-Terrestrial"
+    ],
+    "year": 1982,
+    "emoji": "👽🚲🌕☎️🏠",
+    "clue": "clues/movies/et.jpg"
+  },
+  {
+    "id": "pirates-of-the-caribbean",
+    "answer": "Pirates of the Caribbean: The Curse of the Black Pearl",
+    "alternates": [
+      "Pirates of the Caribbean",
+      "The Curse of the Black Pearl"
+    ],
+    "year": 2003,
+    "emoji": "🏴‍☠️🚢💀🦜",
+    "clue": "clues/movies/pirates-of-the-caribbean.jpg"
+  },
+  {
+    "id": "up",
+    "answer": "Up",
+    "alternates": [],
+    "year": 2009,
+    "emoji": "🎈🏠👴🐕",
+    "clue": "clues/movies/up.jpg"
+  },
+  {
+    "id": "shrek",
+    "answer": "Shrek",
+    "alternates": [],
+    "year": 2001,
+    "emoji": "🟢👹🏰🐴👸",
+    "clue": "clues/movies/shrek.jpg"
+  },
+  {
+    "id": "home-alone",
+    "answer": "Home Alone",
+    "alternates": [],
+    "year": 1990,
+    "emoji": "🏠👦🎄🪤😱",
+    "clue": "clues/movies/home-alone.jpg"
+  },
+  {
+    "id": "the-godfather",
+    "answer": "The Godfather",
+    "alternates": [
+      "Godfather"
+    ],
+    "year": 1972,
+    "emoji": "🐴🛏️🍊🤵🌹",
+    "clue": "clues/movies/the-godfather.jpg"
+  },
+  {
+    "id": "forrest-gump",
+    "answer": "Forrest Gump",
+    "alternates": [],
+    "year": 1994,
+    "emoji": "🏃‍♂️🍫📦🦐",
+    "clue": "clues/movies/forrest-gump.jpg"
+  },
+  {
+    "id": "raiders-of-the-lost-ark",
+    "answer": "Raiders of the Lost Ark",
+    "alternates": [
+      "Indiana Jones",
+      "Indiana Jones and the Raiders of the Lost Ark"
+    ],
+    "year": 1981,
+    "emoji": "🤠🐍🏺🪨",
+    "clue": "clues/movies/raiders-of-the-lost-ark.jpg"
+  },
+  {
+    "id": "the-dark-knight",
+    "answer": "The Dark Knight",
+    "alternates": [
+      "Dark Knight",
+      "Batman"
+    ],
+    "year": 2008,
+    "emoji": "🦇🃏🌃🏙️",
+    "clue": "clues/movies/the-dark-knight.jpg"
+  },
+  {
+    "id": "ratatouille",
+    "answer": "Ratatouille",
+    "alternates": [],
+    "year": 2007,
+    "emoji": "🐀👨‍🍳🍲🇫🇷",
+    "clue": "clues/movies/ratatouille.jpg"
+  },
+  {
+    "id": "top-gun",
+    "answer": "Top Gun",
+    "alternates": [],
+    "year": 1986,
+    "emoji": "✈️😎🏐🔥",
+    "clue": "clues/movies/top-gun.jpg"
+  },
+  {
+    "id": "men-in-black",
+    "answer": "Men in Black",
+    "alternates": [
+      "MIB"
+    ],
+    "year": 1997,
+    "emoji": "🕶️👔👽🔦",
+    "clue": "clues/movies/men-in-black.jpg"
+  },
+  {
+    "id": "the-great-escape",
+    "answer": "The Great Escape",
+    "alternates": [
+      "Great Escape"
+    ],
+    "year": 1963,
+    "emoji": "🏍️⛏️🚧🪖",
+    "clue": "clues/movies/the-great-escape.jpg"
+  },
+  {
+    "id": "alien",
+    "answer": "Alien",
+    "alternates": [],
+    "year": 1979,
+    "emoji": "👽🚀🥚😱",
+    "clue": "clues/movies/alien.jpg"
+  },
+  {
+    "id": "cape-fear",
+    "answer": "Cape Fear",
+    "alternates": [],
+    "year": 1991,
+    "emoji": "⛵🔪⛈️😨",
+    "clue": "clues/movies/cape-fear.jpg"
+  },
+  {
+    "id": "scarface",
+    "answer": "Scarface",
+    "alternates": [],
+    "year": 1983,
+    "emoji": "🌴💵🔫🚬",
+    "clue": "clues/movies/scarface.jpg"
+  },
+  {
+    "id": "the-usual-suspects",
+    "answer": "The Usual Suspects",
+    "alternates": [
+      "Usual Suspects"
+    ],
+    "year": 1995,
+    "emoji": "🕵️🧍🔢🚨",
+    "clue": "clues/movies/the-usual-suspects.jpg"
+  },
+  {
+    "id": "jiro-dreams-of-sushi",
+    "answer": "Jiro Dreams of Sushi",
+    "alternates": [
+      "Jiro"
+    ],
+    "year": 2011,
+    "emoji": "🍣👴🍚🇯🇵",
+    "clue": "clues/movies/jiro-dreams-of-sushi.jpg"
+  },
+  {
+    "id": "dances-with-wolves",
+    "answer": "Dances with Wolves",
+    "alternates": [],
+    "year": 1990,
+    "emoji": "🐺💃🏕️🪶🐎",
+    "clue": "clues/movies/dances-with-wolves.jpg"
+  }
 ]
