@@ -20,9 +20,18 @@ function shuffle(list) {
   return a;
 }
 
+// Clue image files found at build time (see vite.config.js).
+const CLUE_FILES = new Set(
+  (typeof __CLUE_FILES__ !== 'undefined' ? __CLUE_FILES__ : []).map((f) => f.replace(/\.[a-z]+$/i, '').toLowerCase()),
+);
+const hasImage = (item) => CLUE_FILES.has(item.clue.replace(/\.[a-z]+$/i, '').toLowerCase());
+
 // Returns `count` unique clues, each tagged with its category.
+// Titles with a real image come first; emoji-only titles fill the rest.
 export function buildDeck(categoryId, count) {
   const pools = CATEGORIES.filter((c) => c.items && (categoryId === 'mixed' || c.id === categoryId));
   const all = pools.flatMap((c) => c.items.map((item) => ({ ...item, category: c.id })));
-  return shuffle(all).slice(0, count);
+  const withImage = shuffle(all.filter(hasImage));
+  const emojiOnly = shuffle(all.filter((item) => !hasImage(item)));
+  return [...withImage, ...emojiOnly].slice(0, count);
 }
