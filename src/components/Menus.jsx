@@ -55,7 +55,7 @@ export function Home({ mode, setMode, category, setCategory, onStart, onSettings
         <div className="menu-label">Mode</div>
         <div className="chip-row">
           <Choice selected={mode === 'solo'} onSelect={() => setMode('solo')}>👤 Solo</Choice>
-          <Choice selected={mode === 'h2h'} onSelect={() => setMode('h2h')}>⚔️ Head-to-Head</Choice>
+          <Choice selected={mode === 'h2h'} onSelect={() => setMode('h2h')}>👥 Play with a Friend</Choice>
         </div>
         <div className="menu-label">Category</div>
         <div className="chip-row">

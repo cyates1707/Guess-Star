@@ -13,7 +13,7 @@ npm run build    # static site in dist/
 
 ## Play
 
-- **Modes:** Solo, or Head-to-Head (2 players alternate on one screen; 10 rounds each).
+- **Modes:** Solo, or Play with a Friend (2 players alternate on one screen; 10 rounds each).
 - **Categories:** Movies, TV Shows, Songs, Mixed.
 - **Controls:** arrow keys / TV remote D-pad to move, Enter / OK to select. Touch and mouse also work.
 - **Guessing:** type, or just say it. Where the browser supports speech recognition (Chrome, Edge, Safari) the mic is on by default and listens all round.

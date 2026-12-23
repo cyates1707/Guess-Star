@@ -38,9 +38,9 @@ Open **https://cyates1707.github.io/Guess-Star/** and enter the passcode you wer
 
 ## Play
 
-1. **Pick a mode:** Solo, or Head-to-Head (2 players take turns on one screen).
+1. **Pick a mode:** Solo, or Play with a Friend (2 players take turns on one screen).
 2. **Pick a category:** Movies, TV Shows, Songs, or Mixed.
-3. **Press Start.** In Head-to-Head, each player enters a name first.
+3. **Press Start.** In Play with a Friend, each player enters a name first.
 4. **Each round:** look at the clue and name the title before the timer runs out.
    - **Say it:** the mic is on automatically. Only the right title counts, so talking is fine. "My answer is Frozen" works.
    - **Or type it** and press Enter. Small typos are accepted.
