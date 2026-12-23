@@ -43,12 +43,18 @@ export function installSpatialNav() {
     if (!dir || event.altKey || event.ctrlKey || event.metaKey) return;
     const active = document.activeElement;
 
-    // Inside a text field, left/right move the caret until it reaches an edge.
+    // Inside a text field the arrows move the caret until it reaches an edge.
     if (active?.tagName === 'INPUT' && (dir === 'left' || dir === 'right')) {
       const { selectionStart: s, selectionEnd: e, value } = active;
       if (s !== e) return;
       if (dir === 'left' && s > 0) return;
       if (dir === 'right' && s < value.length) return;
+    }
+    if (active?.tagName === 'TEXTAREA') {
+      const { selectionStart: s, selectionEnd: e, value } = active;
+      if (s !== e) return;
+      if ((dir === 'left' || dir === 'up') && s > 0) return;
+      if ((dir === 'right' || dir === 'down') && s < value.length) return;
     }
 
     const scope = document.querySelector('[data-nav-scope]') || document; // an open dialog traps focus
@@ -74,5 +80,5 @@ export function installSpatialNav() {
 export function isBackKey(event) {
   if (event.key === 'Escape' || event.key === 'GoBack' || event.key === 'BrowserBack') return true;
   if (event.keyCode === 10009 || event.keyCode === 461) return true;
-  return event.key === 'Backspace' && document.activeElement?.tagName !== 'INPUT';
+  return event.key === 'Backspace' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
 }

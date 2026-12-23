@@ -71,3 +71,14 @@ Open **https://cyates1707.github.io/Guess-Star/** and enter the passcode you wer
 - Voice guessing needs Chrome, Edge or Safari, and an internet connection. Chrome asks for mic permission the first time.
 - Short titles like "Up" can be picked up from normal conversation.
 - Clue images: put a file in `public/clues/<category>/` named as listed in `src/data/<category>.json` (for example `public/clues/movies/jaws.jpg`). It replaces the emoji automatically.
+
+## Prompt Challenge (draw-and-guess with AI)
+
+1. Pick **Prompt Challenge**, choose a category, press **Start Game**.
+2. Choose **Same phone**, **Host an online game** or **Join with a code**.
+   - **Online:** the host reads out the 4-letter room code. The friend picks Prompt Challenge, then Join with a code, and types it.
+3. The describer sees a secret title and has 30 seconds to type a description. Saying the title is blocked.
+4. An AI artist draws the description (can take up to a minute). The other player guesses from the picture as usual.
+5. Roles swap each round. The guesser scores as normal; the describer gets 50 for a correct guess.
+
+Descriptions are sent to a free image service to make the picture. Do not type anything private.

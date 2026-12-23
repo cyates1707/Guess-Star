@@ -19,6 +19,7 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
   const showMic = speechSupported; // button always shown so the mic can be turned back on
   const [micOn, setMicOn] = useState(speechSupported && voiceEnabled); // on by default
   const [heard, setHeard] = useState('');
+  const [listening, setListening] = useState(false);
   const [micError, setMicError] = useState('');
   const doneRef = useRef(false);
   const startRef = useRef(performance.now());
@@ -68,16 +69,29 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
 
   // Always-on listening. Only speech containing the right title scores;
   // anything else is ignored with no penalty. Restarts when the browser
-  // ends a recognition session after silence.
+  // ends a recognition session, backing off if it keeps ending at once.
   useEffect(() => {
     if (!micOn) return undefined;
     let stop = null;
     let active = true;
     let restartTimer = null;
+    let startedAt = 0;
+    let quickEnds = 0;
+    const giveUp = (message) => {
+      setMicError(message);
+      active = false;
+      setMicOn(false);
+      setListening(false);
+    };
     const start = () => {
       if (!active || doneRef.current) return;
       stop = listen({
+        onStart: () => {
+          startedAt = performance.now();
+          setListening(true);
+        },
         onSpeech: (alts, isFinal) => {
+          quickEnds = 0;
           if (doneRef.current || pausedRef.current) return;
           setHeard(alts[0]);
           for (const alt of alts) {
@@ -90,26 +104,38 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
           if (isFinal) setHeard(alts[0]);
         },
         onError: (err) => {
-          if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
-            setMicError('Microphone unavailable. Type your guess.');
-            active = false;
-            setMicOn(false);
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            giveUp('Mic blocked. Allow the microphone for this site in your browser settings, then tap Mic.');
+          } else if (err === 'audio-capture') {
+            giveUp('No microphone found, or another app is using it. Close other apps, then tap Mic.');
           } else if (err === 'network') {
-            setMicError('Voice needs an internet connection. Type your guess.');
-            active = false;
-            setMicOn(false);
+            giveUp('Voice needs an internet connection. Type your guess.');
+          } else if (err === 'language-not-supported') {
+            giveUp('Voice is not supported for this language. Type your guess.');
+          } else if (err === 'start-failed') {
+            quickEnds += 1;
           }
+          // 'no-speech' and 'aborted' are normal: the restart below handles them.
         },
         onEnd: () => {
-          if (active && !doneRef.current) restartTimer = setTimeout(start, 250);
+          setListening(false);
+          if (!active || doneRef.current) return;
+          quickEnds = performance.now() - startedAt < 1500 ? quickEnds + 1 : 0;
+          if (quickEnds >= 6) {
+            giveUp('The microphone keeps stopping on this device. Type your guess, or tap Mic to try again.');
+            return;
+          }
+          restartTimer = setTimeout(start, quickEnds > 1 ? 800 : 250);
         },
       });
     };
+    setMicError('');
     start();
     return () => {
       active = false;
       clearTimeout(restartTimer);
       stop?.();
+      setListening(false);
     };
   }, [micOn, item, finishCorrect]);
 
@@ -206,7 +232,7 @@ export default function Play({ item, seconds, voiceEnabled, onVoiceChange, heade
           </form>
           <div className="feedback" aria-live="polite">
             {micError && <div className="mic-error">{micError}</div>}
-            {micOn && <div className="heard">🎤 {heard ? `Heard: “${heard}”` : 'Listening…'}</div>}
+            {micOn && <div className="heard">🎤 {heard ? `Heard: “${heard}”` : (listening ? 'Listening…' : 'Starting the mic…')}</div>}
             {flash && (
               <div key={wrong} className="wrong-flash">
                 ✗ “{flash}” <span className="penalty">−{WRONG_PENALTY}</span>

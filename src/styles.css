@@ -17,6 +17,7 @@
 
 /* Type scales with the screen: ~16px on phones, ~32px on a 1080p TV. */
 html {
+  overflow-x: hidden; /* spotlights must never widen the page on phones */
   font-size: clamp(16px, 2.1vmin + 0.45vmax, 40px);
   background: var(--ink);
   color: var(--cream);
@@ -313,8 +314,8 @@ body::before, body::after {
   filter: blur(0.6rem);
   animation: sweep 9s ease-in-out infinite alternate;
 }
-body::before { left: -10vw; transform-origin: 50% 0; }
-body::after { right: -10vw; transform-origin: 50% 0; animation-delay: -4.5s; background: conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(245, 197, 66, 0.1) 180deg, transparent 192deg); }
+body::before { left: 0; transform-origin: 50% 0; }
+body::after { right: 0; transform-origin: 50% 0; animation-delay: -4.5s; background: conic-gradient(from 180deg at 50% 0%, transparent 168deg, rgba(245, 197, 66, 0.1) 180deg, transparent 192deg); }
 @keyframes sweep { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
 
 /* Marquee bulbs around the clue board */
@@ -367,3 +368,28 @@ body::after { right: -10vw; transform-origin: 50% 0; animation-delay: -4.5s; bac
   .dialog { padding: 1.4rem; }
   .dialog-title { font-size: 1.7rem; }
 }
+
+/* ---- Prompt Challenge ---- */
+.btn-row.col { flex-direction: column; align-items: stretch; width: min(100%, 26rem); }
+.mode-note { max-width: 34rem; margin-left: auto; margin-right: auto; }
+.handoff-name.small { font-size: 2.4rem; }
+.give { text-align: center; }
+.give-label { color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.9rem; }
+.give-title { font-family: var(--display); font-size: clamp(2rem, 6vw, 3.6rem); color: var(--coral); line-height: 1.1; }
+.give-meta { color: var(--cream-dim); }
+.prompt-bar { width: min(100%, 34rem); height: 0.7rem; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.prompt-bar-fill { height: 100%; background: var(--gold); transition: width 200ms linear; }
+.prompt-bar.low .prompt-bar-fill { background: var(--coral); }
+.prompt-time { font-family: var(--display); font-size: 1.6rem; color: var(--cream); }
+.prompt-form { display: flex; flex-direction: column; gap: 1rem; width: min(100%, 38rem); align-items: stretch; }
+.error-text { color: var(--coral); font-weight: 700; text-align: center; margin: 0; }
+.code-box { text-align: center; }
+.code-label { color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.9rem; }
+.code { font-family: var(--display); font-size: 4.5rem; letter-spacing: 0.2em; color: var(--cream); padding-left: 0.2em; }
+.code-input { text-align: center; letter-spacing: 0.3em; text-transform: uppercase; }
+.small-panel { width: min(100%, 28rem); aspect-ratio: 4 / 3; position: relative; }
+.clue-wait { color: var(--cream-dim); font-size: 1.2rem; }
+.reveal-pic { display: block; width: 100%; max-height: 38vh; object-fit: contain; border-radius: 0.6rem; margin-bottom: 0.6rem; }
+.answer-prompt { margin-top: 0.4rem; color: var(--cream-dim); font-size: 0.95rem; font-style: italic; }
+.dots::after { content: ''; animation: dots 1.2s steps(4, end) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }

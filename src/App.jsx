@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Play from './components/Play.jsx';
 import Gate, { isUnlocked } from './components/Gate.jsx';
 import { Home, Settings, Handoff, Reveal, Final, Scorebar, ConfirmQuit, Names } from './components/Menus.jsx';
+import { ChallengeSetup, ChallengeGame } from './components/Challenge.jsx';
 import { buildDeck } from './lib/deck.js';
 import { loadSettings, saveSettings, ROUNDS } from './lib/settings.js';
 import { isBackKey } from './lib/spatialNav.js';
@@ -13,6 +14,7 @@ export default function App() {
   const [mode, setMode] = useState('solo');
   const [category, setCategory] = useState('mixed');
   const [game, setGame] = useState(null);
+  const [chal, setChal] = useState(null); // Prompt Challenge session
   const [confirmQuit, setConfirmQuit] = useState(false);
   // Passcode screen on the public build only; local `npm run dev` skips it.
   const [unlocked, setUnlocked] = useState(() => !import.meta.env.PROD || isUnlocked());
@@ -51,6 +53,8 @@ export default function App() {
     stopAnnouncer();
     setConfirmQuit(false);
     setGame(null);
+    chal?.conn?.close();
+    setChal(null);
     setScreen('home');
   };
 
@@ -58,18 +62,18 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if (!isBackKey(e)) return;
-      if (screen === 'settings' || screen === 'final' || screen === 'names') {
+      if (screen === 'settings' || screen === 'final' || screen === 'names' || screen === 'challenge-setup') {
         e.preventDefault();
         if (screen === 'final') goHome();
         else setScreen('home');
-      } else if (game && ['play', 'reveal', 'handoff'].includes(screen)) {
+      } else if ((game && ['play', 'reveal', 'handoff'].includes(screen)) || screen === 'challenge') {
         e.preventDefault();
         setConfirmQuit(true);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, game]);
+  }, [screen, game]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onTurnDone = useCallback((result) => {
     setGame((g) => {
@@ -104,6 +108,33 @@ export default function App() {
         onBack={() => setScreen('home')}
       />
     );
+  } else if (screen === 'challenge-setup') {
+    content = (
+      <ChallengeSetup
+        players={settings.players}
+        setName={setName}
+        category={category}
+        onStart={(setup) => {
+          setChal({ ...setup, key: Date.now() });
+          if (setup.myName) setName(0, setup.myName);
+          setScreen('challenge');
+        }}
+        onBack={() => setScreen('home')}
+      />
+    );
+  } else if (screen === 'challenge' && chal) {
+    content = (
+      <ChallengeGame
+        key={chal.key}
+        setup={chal}
+        settings={settings}
+        onVoiceChange={(voice) => updateSettings({ voice })}
+        paused={confirmQuit}
+        onShowHome={() => setConfirmQuit(true)}
+        onHome={goHome}
+        onAgainLocal={() => setChal({ ...chal, key: Date.now() })}
+      />
+    );
   } else if (screen === 'settings') {
     content = <Settings settings={settings} update={updateSettings} onBack={() => setScreen('home')} />;
   } else if (!game || screen === 'home') {
@@ -113,7 +144,7 @@ export default function App() {
         setMode={setMode}
         category={category}
         setCategory={setCategory}
-        onStart={() => (mode === 'h2h' ? setScreen('names') : startGame())}
+        onStart={() => (mode === 'challenge' ? setScreen('challenge-setup') : mode === 'h2h' ? setScreen('names') : startGame())}
         onSettings={() => setScreen('settings')}
       />
     );
