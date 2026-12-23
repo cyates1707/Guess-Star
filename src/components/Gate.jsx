@@ -6,8 +6,8 @@ import { useAutoFocus } from './useAutoFocus.js';
 // visitors out: the check runs in the browser, so it is not real security.
 // The passcode is stored only as a SHA-256 hash of the lowercase text with spaces
 // removed. To change it: node -e "console.log(require('crypto').createHash('sha256').update('newcode').digest('hex'))"
-const PASS_HASH = '428d1fe771244f16f297a98317a1e8a7d843929151e31f312c85fec05a618743';
-const KEY = 'guesstar.unlocked.v1';
+const PASS_HASH = '84429239bdf0e52e6ba1d2dcae2499a2aed7b3f09be0364e0f0b8ea5930f656a';
+const KEY = 'guesstar.unlocked.v2'; // bump when the passcode changes so old unlocks stop working
 
 async function sha256(text) {
   const bytes = new TextEncoder().encode(text);
