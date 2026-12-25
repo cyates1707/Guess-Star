@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { hasImage } from '../lib/deck.js';
 
 const EXTENSIONS = ['.jpg', '.png', '.webp', '.jpeg'];
 const missing = new Set(); // image paths already known not to exist
@@ -17,15 +18,18 @@ function splitEmoji(text) {
 
 // Shows public/<item.clue> (any of .jpg/.png/.webp/.jpeg) if the file exists,
 // otherwise the emoji placeholder. Mount with key={item.id}.
-export default function Clue({ item }) {
+function StaticClue({ item }) {
   const candidates = useMemo(() => imageCandidates(item.clue), [item.clue]);
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const src = candidates[index];
+  // A title with a real picture never shows its emoji while loading; the emoji
+  // is only the fallback for titles with no picture or a picture that failed.
+  const showEmoji = !loaded && (!hasImage(item) || !src);
 
   return (
     <div className="clue">
-      {!loaded && (
+      {showEmoji && (
         <div className="clue-emoji" role="img" aria-label="Emoji clue">
           {splitEmoji(item.emoji).map((e, i) => (
             <span key={i} style={{ animationDelay: `${i * 120}ms` }}>{e}</span>
@@ -47,4 +51,29 @@ export default function Clue({ item }) {
       )}
     </div>
   );
+}
+
+// A picture made by the image generator for Prompt Challenge. No emoji
+// fallback, because the emoji would give the answer away.
+function GeneratedClue({ url }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(0);
+  const src = failed ? `${url}&retry=${failed}` : url;
+  return (
+    <div className="clue">
+      {!loaded && <div className="clue-wait">Loading the picture…</div>}
+      <img
+        key={src}
+        className={loaded ? 'clue-img show' : 'clue-img'}
+        src={src}
+        alt="Clue"
+        onLoad={() => setLoaded(true)}
+        onError={() => setTimeout(() => setFailed((n) => n + 1), 1500)}
+      />
+    </div>
+  );
+}
+
+export default function Clue({ item }) {
+  return item.imageUrl ? <GeneratedClue url={item.imageUrl} /> : <StaticClue item={item} />;
 }

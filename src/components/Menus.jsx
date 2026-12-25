@@ -4,7 +4,7 @@ import { sfx, announce } from '../lib/sound.js';
 import { burst, celebrate } from '../lib/fx.js';
 
 // Runs once per mount (guarded against React StrictMode's double effects).
-function useOnce(fn, deps) {
+export function useOnce(fn, deps) {
   const done = useRef(null);
   const key = JSON.stringify(deps);
   useEffect(() => {
@@ -55,7 +55,8 @@ export function Home({ mode, setMode, category, setCategory, onStart, onSettings
         <div className="menu-label">Mode</div>
         <div className="chip-row">
           <Choice selected={mode === 'solo'} onSelect={() => setMode('solo')}>👤 Solo</Choice>
-          <Choice selected={mode === 'h2h'} onSelect={() => setMode('h2h')}>⚔️ Head-to-Head</Choice>
+          <Choice selected={mode === 'h2h'} onSelect={() => setMode('h2h')}>👥 Play with a Friend</Choice>
+          <Choice selected={mode === 'challenge'} onSelect={() => setMode('challenge')}>🎨 Prompt Challenge</Choice>
         </div>
         <div className="menu-label">Category</div>
         <div className="chip-row">
@@ -65,6 +66,9 @@ export function Home({ mode, setMode, category, setCategory, onStart, onSettings
             </Choice>
           ))}
         </div>
+        {mode === 'challenge' && (
+          <p className="hint mode-note">Describe a secret title to an AI artist. Your friend guesses from the picture. Same phone or two phones.</p>
+        )}
         <div className="btn-row center">
           <button ref={startRef} data-nav className="btn btn-gold btn-big" onClick={onStart}>▶ Start Game</button>
           <button data-nav className="btn btn-ghost" onClick={onSettings}>⚙ Settings</button>
@@ -242,8 +246,8 @@ export function Final({ players, rounds, onAgain, onHome }) {
         ))}
       </div>
       <div className="btn-row center">
-        <button ref={ref} data-nav className="btn btn-gold btn-big" onClick={onAgain}>↻ Play Again</button>
-        <button data-nav className="btn btn-ghost" onClick={onHome}>Home</button>
+        {onAgain && <button ref={ref} data-nav className="btn btn-gold btn-big" onClick={onAgain}>↻ Play Again</button>}
+        <button ref={onAgain ? undefined : ref} data-nav className="btn btn-ghost" onClick={onHome}>Home</button>
       </div>
     </div>
   );
